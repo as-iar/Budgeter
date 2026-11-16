@@ -5,6 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AddExpenseSheet } from '@/components/budget/AddExpenseSheet';
+import { type DetectedPayment, DetectedPaymentsCard, useDetectedPayments } from '@/components/budget/DetectedPaymentsCard';
 import { CategoryProgressList } from '@/components/budget/CategoryProgressList';
 import { ExtraIncomeSheet } from '@/components/budget/ExtraIncomeSheet';
 import { HeroBudgetCard } from '@/components/budget/HeroBudgetCard';
@@ -32,6 +33,8 @@ export function DashboardScreen() {
   const [monthKey, setMonthKey] = useState(thisMonth);
   const [sheet, setSheet] = useState<SheetName>(null);
   const close = useCallback(() => setSheet(null), []);
+  const detected = useDetectedPayments();
+  const [adding, setAdding] = useState<DetectedPayment | null>(null);
 
   const summary = useMonthSummary(monthKey);
   const displayCurrency = useBudgetStore((s) => s.preferences.displayCurrency);
@@ -109,6 +112,10 @@ export function DashboardScreen() {
           </Text>
         </GlassCard>
 
+        {isCurrent && (
+          <DetectedPaymentsCard pending={detected.pending} onAdd={setAdding} onDismiss={detected.dismiss} />
+        )}
+
         <Animated.View entering={FadeInDown.duration(400)}>
           <HeroBudgetCard summary={summary} isCurrentMonth={isCurrent} onEditLimit={() => setSheet('limit')} />
         </Animated.View>
@@ -155,6 +162,16 @@ export function DashboardScreen() {
       )}
 
       <AddExpenseSheet visible={sheet === 'expense'} onClose={close} />
+      <AddExpenseSheet
+        visible={adding !== null}
+        onClose={() => setAdding(null)}
+        prefill={
+          adding
+            ? { amount: adding.amount, currency: 'INR', note: adding.payee, occurredAt: new Date(adding.postedAt).toISOString() }
+            : undefined
+        }
+        onSaved={() => adding && detected.dismiss(adding.id)}
+      />
       <ExtraIncomeSheet visible={sheet === 'income'} onClose={close} />
       <MonthlyLimitSheet visible={sheet === 'limit'} onClose={close} monthKey={monthKey} />
     </LiquidBackground>

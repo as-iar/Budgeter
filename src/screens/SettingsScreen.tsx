@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, PermissionsAndroid, Platform, ScrollView, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/forms/Chip';
@@ -15,6 +15,8 @@ import { useBudgetStore } from '@/store/useBudgetStore';
 import { useTheme } from '@/theme/theme';
 import type { ThemePreference } from '@/types/models';
 import { formatMoney, parseAmountInput } from '@/utils/money';
+
+import { paymentDetection } from '../../modules/payment-notifications/src/PaymentNotificationsModule';
 
 const THEMES: { key: ThemePreference; label: string }[] = [
   { key: 'system', label: 'System' },
@@ -45,6 +47,19 @@ export function SettingsScreen() {
     addSavingsPool(poolName, poolIcon, CATEGORY_COLORS[(pools.length * 3) % CATEGORY_COLORS.length]!, target);
     setPoolName('');
     setPoolTarget('');
+  };
+
+  const [detectOn, setDetectOn] = useState(paymentDetection.hasAccess);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && setDetectOn(paymentDetection.hasAccess()));
+    return () => sub.remove();
+  }, []);
+  const toggleDetection = async () => {
+    // Reminders need the app's own notification permission (Android 13+).
+    if (Platform.OS === 'android' && Platform.Version >= 33)
+      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+    // Notification access can only be switched in system settings, both on and off.
+    paymentDetection.openAccessSettings();
   };
 
   const ratesLine = rates.updatedAt
@@ -91,6 +106,20 @@ export function SettingsScreen() {
             />
           </View>
         </GlassCard>
+
+        {paymentDetection.available && (
+          <GlassCard>
+            <View className="gap-3">
+              <FieldLabel>Payment detection</FieldLabel>
+              <ToggleRow
+                title="Detect payments from notifications"
+                body="Reads bank SMS, UPI app and bank email notifications on this phone, then reminds you to add each payment. Duplicates for the same payment are merged. Nothing leaves the device."
+                value={detectOn}
+                onChange={() => void toggleDetection()}
+              />
+            </View>
+          </GlassCard>
+        )}
 
         <GlassCard>
           <View className="gap-3">

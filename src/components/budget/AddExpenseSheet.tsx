@@ -11,11 +11,14 @@ import { useTheme } from '@/theme/theme';
 import type { CurrencyCode } from '@/types/models';
 import { currentMonthKey } from '@/utils/dates';
 import { haptic } from '@/utils/haptics';
-import { convertMinor, formatMoney, parseAmountInput } from '@/utils/money';
+import { convertMinor, formatMoney, minorToInput, parseAmountInput } from '@/utils/money';
 
 export interface AddExpenseSheetProps {
   visible: boolean;
   onClose: () => void;
+  /** Starting values, e.g. from a detected payment notification. */
+  prefill?: { amount: number; currency: CurrencyCode; note: string; occurredAt: string };
+  onSaved?: () => void;
 }
 
 export function AddExpenseSheet(props: AddExpenseSheetProps) {
@@ -23,7 +26,7 @@ export function AddExpenseSheet(props: AddExpenseSheetProps) {
   return props.visible ? <AddExpenseSheetContent {...props} /> : null;
 }
 
-function AddExpenseSheetContent({ onClose }: AddExpenseSheetProps) {
+function AddExpenseSheetContent({ onClose, prefill, onSaved }: AddExpenseSheetProps) {
   const theme = useTheme();
   const entryCurrency = useBudgetStore((s) => s.preferences.entryCurrency);
   const rates = useBudgetStore((s) => s.rates);
@@ -31,10 +34,10 @@ function AddExpenseSheetContent({ onClose }: AddExpenseSheetProps) {
   const monthKey = currentMonthKey();
   const budgetCurrency = useBudgetStore((s) => s.getBudget(monthKey).currency);
 
-  const [amountText, setAmountText] = useState('');
-  const [currency, setCurrency] = useState<CurrencyCode>(entryCurrency);
+  const [amountText, setAmountText] = useState(prefill ? minorToInput(prefill.amount, prefill.currency) : '');
+  const [currency, setCurrency] = useState<CurrencyCode>(prefill?.currency ?? entryCurrency);
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(prefill?.note ?? '');
   const [error, setError] = useState<string | null>(null);
   const selectCategory = useCallback((id: string) => {
     setCategoryId(id);
@@ -53,12 +56,13 @@ function AddExpenseSheetContent({ onClose }: AddExpenseSheetProps) {
   const save = () => {
     if (amount === null) return setError('Enter an amount.');
     if (!categoryId) return setError('Pick a category.');
-    const res = addExpense({ amount, currency, categoryId, note });
+    const res = addExpense({ amount, currency, categoryId, note, occurredAt: prefill?.occurredAt });
     if (!res.ok) {
       haptic.warning();
       return setError(res.error);
     }
     haptic.success();
+    onSaved?.();
     onClose();
   };
 
@@ -78,7 +82,7 @@ function AddExpenseSheetContent({ onClose }: AddExpenseSheetProps) {
         }}
         currency={currency}
         onCurrencyChange={setCurrency}
-        autoFocus
+        autoFocus={!prefill}
         hint={hint}
       />
       <CategoryPicker value={categoryId} onChange={selectCategory} monthKey={monthKey} />
