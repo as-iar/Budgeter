@@ -1,21 +1,21 @@
 # Budgeter
 
-An offline-first monthly budgeting app with a "liquid glass" UI, built for the Galaxy S24 Ultra (One UI / Android 16+) with Expo SDK 57.
+An offline-first monthly budgeting app with a frosted glass look, built for the Galaxy S24 Ultra (One UI / Android 16+) with Expo SDK 57.
 
 ## Features
 
-- **A new budget every month**: each month tracks its own spending against its own limit, with a live progress ring, pacing against an even spend, and a daily allowance. You can step back through earlier months.
-- **Rollover choice**: set from *Edit* on the dashboard:
+- A new budget every month: each month tracks its own spending against its own limit, with a live progress ring, pacing against an even spend, and a daily allowance. You can step back through earlier months.
+- Rollover choice: set from *Edit* on the dashboard:
   - **Fresh start**: every month resets to the limit.
   - **Carry over leftovers**: money you didn't spend last month is added to this month.
   - **Carry over leftovers and overspending**: leftovers are added, and if you went over last month, the extra is taken off this month.
 
   The limit and the rollover choice apply to later months as well, until you change them.
-- **Categories**: built-in categories plus **your own custom categories** (name, emoji, colour, optional monthly cap). You can create them in *Categories* or inline while adding an expense. They're saved on the device and show up in every picker after that. Categories with history get archived rather than deleted.
-- **Extra income**: log freelance work, bonuses, refunds and so on in the middle of a month, and send it to this month's budget, a savings pool, or a split of the two.
-- **Payment detection** (Android): spots payments in bank SMS, UPI app and bank email notifications and offers to add them. It needs notification access, which you turn on in *Settings*, and the notifications are read on the phone.
-- **Multi-currency**: 30 currencies with ISO-correct minor units. Every transaction keeps its own currency. Totals convert to a display currency you can switch at any time. Rates come from open.er-api.com, are cached offline, and refresh every 12 hours.
-- **Liquid glass**: real backdrop blur on Android 12+ (`expo-blur` RenderNode), specular sheen, hairline borders, and a true-black AMOLED background. Light and dark follow the system, and there's a *Reduce transparency* setting for a high-contrast solid look.
+- Categories: built-in categories plus **your own custom categories** (name, emoji, colour, optional monthly cap). You can create them in *Categories* or inline while adding an expense. They're saved on the device and show up in every picker after that. Categories with history get archived rather than deleted.
+- Extra income: log freelance work, bonuses, refunds and so on in the middle of a month, and send it to this month's budget, a savings pool, or a split of the two.
+- Payment detection (Android): spots payments in bank SMS, UPI app and bank email notifications and offers to add them. It needs notification access, which you turn on in *Settings*, and the notifications are read on the phone.
+- Multi-currency: 30 currencies with ISO-correct minor units. Every transaction keeps its own currency. Totals convert to a display currency you can switch at any time. Rates come from open.er-api.com, are cached offline, and refresh every 12 hours.
+- Glass look: real backdrop blur on Android 12+ (`expo-blur` RenderNode), specular sheen, hairline borders, and a true-black AMOLED background. Light and dark follow the system, and there's a *Reduce transparency* setting for a high-contrast solid look.
 
 ## Structure
 
